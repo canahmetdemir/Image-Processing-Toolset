@@ -1,0 +1,13 @@
+.git
+.gitignore
+.DS_Store
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+README.md
+docker-compose.yml
+converted_image*.jpg
+imge_search_result.jpg

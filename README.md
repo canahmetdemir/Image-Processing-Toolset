@@ -1,56 +1,56 @@
-# Image Processing Application - 3 Different Approaches
+# Image Processing Toolset — Optical & Code Bench
 
-This repository contains example code demonstrating three different approaches to image processing techniques:
+An interactive computer vision workbench comparing **29+ classical image processing algorithms implemented from scratch in Python/NumPy** (`src/algorithms/models.py`) side-by-side against **OpenCV C++ kernels** (`src/opencv_ref/filters.py`) and **MATLAB reference scripts** (`src/matlab_ref/image_processing.m`), paired with an AST-powered **live source code inspector** and **Turkish / English (`TR` / `EN`)** bilingual UI.
 
-1. **Algorithm Approach**: This approach implements basic image processing algorithms in Python, providing a user-interactive graphical interface. Users can upload images, apply various filters, and view the results through the interface.
-2. **MATLAB Approach**: This approach includes code examples that apply various image processing techniques using the MATLAB library, showcasing MATLAB's powerful image processing capabilities.
-3. **OpenCV Approach**: This approach uses the OpenCV library to apply image processing techniques with Python code, demonstrating the extensive image processing capabilities and performance of OpenCV.
+> **Lightweight Single-Container Architecture:** Runs inside one stateless `python:3.11-slim` + `FastAPI` container (~74 MB idle RAM, zero X11/VNC or external database dependencies) designed for low-footprint VPS hosting behind Caddy.
 
-## Contents
+---
 
-- **main.py**: Python code for creating the graphical interface for the Algorithm approach.
-- **models.py**: Python code containing basic image processing algorithms for the Algorithm approach.
-- **operations.py**: Python code providing interface functionality for the Algorithm approach.
-- **perspective_screen.py**: Python code for creating the perspective correction screen for the Algorithm approach.
-- **imageSearch_screen.py**: Python code for creating the image search screen for the Algorithm approach.
-- **goruntuIsleme.m**: MATLAB code implementing image processing techniques for the MATLAB approach.
-- **filtreler.py**: Python code implementing image processing techniques for the OpenCV approach.
+## Quick Start (Docker)
 
-## Usage
+```bash
+docker compose up -d --build
+```
 
-Follow the steps below to use each approach:
+Open **[http://localhost:8086](http://localhost:8086)** in your browser.
 
-### Algorithm Approach
-1. Run the `main.py` file.
-2. Click the "Load Image" button on the graphical interface to upload an image.
-3. Select the desired filter from the "Filters" dropdown.
-4. Enter the necessary parameters.
-5. Click the "Apply" button to apply the selected filter.
-6. View the result image in the "OUTPUT IMAGE" area.
-7. Navigate to the perspective correction screen by clicking the "Perspective Correction Screen" button.
-8. Navigate to the image search screen by clicking the "Image Search Screen" button.
+- Custom port override: `PORT=9086 docker compose up -d --build`
+- Stop container: `docker compose down`
 
-### MATLAB Approach
-1. Open MATLAB.
-2. Run the `goruntuIsleme.m` file.
-3. Execute the code for the desired image processing techniques.
-4. View the result image in the MATLAB window.
+---
 
-### OpenCV Approach
-1. Set up your Python environment and install the OpenCV library.
-2. Run the `filtreler.py` file.
-3. Execute the code for the desired image processing techniques.
-4. View the result image in the OpenCV window.
+## Features
 
-## Examples
+- **Optical Darkroom Interface (`TR` / `EN` Bilingual):** Neutral warm-graphite darkroom palette (`#111110` / `#171715`) prevents chromatic cast on grayscale and RGB specimens, featuring both a **Triptych** 3-pane view and an interactive **Split-Curtain** pixel wipe.
+- **Live AST Source Code Inspector:** Inspects the exact function definition and original line numbers across `src/algorithms/models.py`, `src/algorithms/operations.py`, `src/opencv_ref/filters.py`, and `src/matlab_ref/image_processing.m` with calibrated syntax highlighting and `Function` / `Full file` line highlighting.
+- **Spatial & Point Filters (29 Operations):** Luminance, thresholding, brightness/contrast, CDF histogram equalization, Gaussian/mean/median smoothing, Laplacian/Sobel/Prewitt edge gradients, unsharp masking, 2D correlation vs. convolution, bilinear zoom/rotation, and binary morphology.
+- **4-Point Projective Homography:** Interactive corner handles (`1–4`) solving the 8×8 linear homography matrix `H`, comparing forward pixel mapping against OpenCV inverse bilinear warping (`plaka.png` preset included).
+- **2D Cross-Correlation Template Search:** Compares raw sliding-window correlation surfaces against normalized cross-correlation (`cv2.TM_CCOEFF_NORMED`) bounding-box detections.
 
-Each approach contains code examples to demonstrate different image processing techniques.
+---
 
-## Notes
+## Project Structure
 
-- **Algorithm Approach**: This approach is ideal for understanding and implementing basic image processing algorithms. The graphical interface makes it easy for users to experiment with different filters and see their effects.
-- **MATLAB Approach**: MATLAB provides a powerful image processing library, making it ideal for learning image processing techniques in MATLAB.
-- **OpenCV Approach**: OpenCV offers a high-performance library for image processing, suitable for real-time applications.
-
-## Screenshot
-<img src="https://github.com/root-008/Image-Processing-Toolset/assets/100479281/affdceaa-2ff5-459b-a6c0-563de3aab449" width = 1000 />
+```text
+Image-Processing-Toolset/
+├── Dockerfile                        # Single-container python:3.11-slim + FastAPI runtime
+├── docker-compose.yml                # One-command local launch on port 8086
+├── requirements.txt                  # Headless web & vision dependencies
+├── assets/
+│   └── samples/                      # Unified 16-image evaluation dataset (filters, templates, plaka.png)
+├── src/
+│   ├── algorithms/
+│   │   ├── models.py                 # From-scratch pixel & matrix algorithm implementations
+│   │   └── operations.py             # Parameter bindings & 8×8 homography linear solver
+│   ├── desktop_gui/                  # Preserved classic PyQt5 desktop windows
+│   │   ├── main.py
+│   │   ├── perspective_window.py
+│   │   └── template_search_window.py
+│   ├── opencv_ref/
+│   │   └── filters.py                # OpenCV reference implementations
+│   └── matlab_ref/
+│       └── image_processing.m        # MATLAB reference scripts
+└── webapp/
+    ├── app.py                        # Stateless FastAPI vision & AST source-extraction backend
+    └── static/                       # Bilingual (TR/EN) optical darkroom frontend
+```

@@ -1,0 +1,11 @@
+name: image-processing-toolset
+
+services:
+  image-processing-toolset:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: image-processing-toolset
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8086}:8080"

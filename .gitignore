@@ -1,0 +1,23 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Runtime generated temporary outputs
+converted_image*.jpg
+imge_search_result.jpg
+
+# OS & IDE files
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+
+# Environment files
+.env
+.env.*
+!.env.example

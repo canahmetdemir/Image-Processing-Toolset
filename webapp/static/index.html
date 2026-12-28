@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme: dark;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111110" />
+  <title>Image Processing Toolset — Optical &amp; Code Bench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#optical-stage" data-i18n="skip_link">Skip to optical viewport</a>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="aperture-mark" aria-hidden="true"></span>
+      <h1 data-i18n="app_title">Image Processing Toolset</h1>
+      <span class="header-divider" aria-hidden="true">/</span>
+      <span class="header-caption" data-i18n="app_subtitle">Comparative pixel &amp; kernel bench</span>
+    </div>
+
+    <nav class="mode-nav" aria-label="Workbench modes">
+      <button type="button" class="mode-tab active" data-mode="filters" data-i18n="tab_filters">Spatial filters</button>
+      <button type="button" class="mode-tab" data-mode="perspective" data-i18n="tab_perspective">Perspective homography</button>
+      <button type="button" class="mode-tab" data-mode="search" data-i18n="tab_search">Template search</button>
+    </nav>
+
+    <div class="header-tools">
+      <div class="inline-switch compact" id="lang-switch" role="group" aria-label="Interface language">
+        <button type="button" class="switch-opt" data-lang="tr">TR</button>
+        <button type="button" class="switch-opt active" data-lang="en">EN</button>
+      </div>
+      <button type="button" id="toggle-code-btn" class="tool-btn" aria-pressed="true" data-i18n="hide_code">
+        Hide code
+      </button>
+      <a class="repo-link" href="https://github.com/canahmetdemir/Image-Processing-Toolset" target="_blank" rel="noreferrer" data-i18n="repo_link">
+        Source repository
+      </a>
+    </div>
+  </header>
+
+  <div class="bench-shell">
+    <!-- ================= LEFT INSTRUMENT RAIL ================= -->
+    <aside class="control-rail" aria-label="Parameters and specimens">
+
+      <!-- Rail for Mode: Spatial Filters -->
+      <div id="rail-filters" class="rail-pane active">
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="specimen_heading">Specimen</h2>
+            <label class="text-action" for="filter-file-input">
+              <span data-i18n="upload_file">Upload file…</span>
+              <input type="file" id="filter-file-input" name="specimen_upload" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div id="upload-notice" class="upload-notice hidden">
+            <span id="upload-filename" class="truncate">custom.png</span>
+            <button type="button" id="clear-upload-btn" class="inline-reset" data-i18n="reset_btn">Reset</button>
+          </div>
+
+          <div id="sample-contact-sheet" class="contact-sheet" role="listbox" aria-label="Sample images"></div>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <label for="category-select" class="section-title-label" data-i18n="operation_heading">Operation</label>
+            <span id="op-count" class="num-meta">29</span>
+          </div>
+          <select id="category-select" name="filter_family" class="rail-select"></select>
+          <div id="operation-list" class="operation-list" role="listbox" aria-label="Image operations"></div>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="params_heading">Kernel &amp; parameters</h2>
+          </div>
+          <div id="formula-readout" class="formula-readout" translate="no">Y = 0.299R + 0.587G + 0.114B</div>
+          <div id="dynamic-params" class="param-stack"></div>
+
+          <div class="control-group">
+            <span class="control-label" data-i18n="backend_label">Execution backend</span>
+            <div class="inline-switch" id="engine-switch" role="group" aria-label="Execution backend">
+              <button type="button" class="switch-opt active" data-engine="both" data-i18n="eng_both">Compare both</button>
+              <button type="button" class="switch-opt" data-engine="algorithm" data-i18n="eng_alg">Python loop</button>
+              <button type="button" class="switch-opt" data-engine="opencv">OpenCV</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="max-dim-range" class="control-label" data-i18n="res_cap_label">Working resolution cap</label>
+              <span id="max-dim-val" class="num-meta">512&nbsp;px</span>
+            </div>
+            <input type="range" id="max-dim-range" name="max_dim" min="256" max="1024" step="64" value="512" />
+          </div>
+
+          <button type="button" id="run-filter-btn" class="action-btn" data-i18n="apply_op_btn">Apply operation</button>
+        </section>
+      </div>
+
+      <!-- Rail for Mode: Perspective Homography -->
+      <div id="rail-perspective" class="rail-pane">
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="persp_heading">Projective quadrangle</h2>
+            <button type="button" id="preset-plate-btn" class="text-action" data-i18n="reset_plate_btn">Reset plate preset</button>
+          </div>
+          <p class="rail-note" data-i18n="persp_help">
+            Drag handles 1–4 on the specimen or enter pixel coordinates to solve the 8×8 projective linear system.
+          </p>
+          <label class="secondary-btn" for="persp-file-input">
+            <span data-i18n="upload_persp_btn">Upload perspective image…</span>
+            <input type="file" id="persp-file-input" name="persp_upload" accept="image/*" hidden />
+          </label>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="corners_heading">Corner correspondence</h2>
+          </div>
+          <div class="coord-grid-header">
+            <span>Pt</span>
+            <span data-i18n="src_xy">Source (x, y)</span>
+            <span data-i18n="dst_xy">Target (X, Y)</span>
+          </div>
+          <div id="persp-coords-rows" class="coord-rows"></div>
+          <button type="button" id="run-persp-btn" class="action-btn" data-i18n="solve_persp_btn">Solve homography</button>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="matrix_heading">Projective matrix H</h2>
+          </div>
+          <pre id="homography-matrix" class="matrix-readout" translate="no">[ — ]</pre>
+        </section>
+      </div>
+
+      <!-- Rail for Mode: Template Search -->
+      <div id="rail-search" class="rail-pane">
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="pairs_heading">Evaluation pairs</h2>
+          </div>
+          <div class="preset-list">
+            <button type="button" class="preset-item active" data-scene="imge1.png" data-tpl="imge2.png" data-thr="0.75">
+              <span class="preset-title" data-i18n="preset1_title">Glyph “M” localization</span>
+              <span class="preset-meta" translate="no">imge1.png (525×269) + imge2.png (61×55)</span>
+            </button>
+            <button type="button" class="preset-item" data-scene="imge3.png" data-tpl="imge4.png" data-thr="0.70">
+              <span class="preset-title" data-i18n="preset2_title">Sub-region patch correlation</span>
+              <span class="preset-meta" translate="no">imge3.png (764×537) + imge4.png (101×101)</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="custom_pair_heading">Custom pair &amp; threshold</h2>
+          </div>
+          <div class="upload-pair">
+            <label class="secondary-btn" for="search-scene-file">
+              <span data-i18n="upload_scene_btn">Upload scene image…</span>
+              <input type="file" id="search-scene-file" name="scene_upload" accept="image/*" hidden />
+            </label>
+            <label class="secondary-btn" for="search-tpl-file">
+              <span data-i18n="upload_tpl_btn">Upload template patch…</span>
+              <input type="file" id="search-tpl-file" name="tpl_upload" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div class="control-group" style="margin-top: 14px;">
+            <div class="control-row">
+              <label for="search-thr-range" class="control-label" data-i18n="thr_label">Acceptance threshold</label>
+              <span id="search-thr-val" class="num-meta">0.75</span>
+            </div>
+            <input type="range" id="search-thr-range" name="threshold" min="0.20" max="0.95" step="0.05" value="0.75" />
+          </div>
+
+          <button type="button" id="run-search-btn" class="action-btn" data-i18n="find_matches_btn">Find template matches</button>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2 data-i18n="query_tpl_heading">Query template</h2>
+            <span id="tpl-dims" class="num-meta">—</span>
+          </div>
+          <div class="template-well">
+            <img id="img-search-tpl" alt="Query template patch" width="61" height="55" />
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ================= RIGHT WORKSPACE: OPTICAL VIEWPORT + CODE INSPECTOR ================= -->
+    <div class="main-column">
+      <main id="optical-stage" class="optical-stage">
+        <!-- Toolbar strip -->
+        <div class="stage-bar">
+          <div class="stage-summary">
+            <strong id="stage-title">Sobel gradient magnitude</strong>
+            <span id="stage-tr-subtitle" class="stage-subtitle">Sobel Filtresi</span>
+          </div>
+
+          <div class="telemetry-strip" aria-live="polite">
+            <span class="telemetry-datum">
+              <i class="dot dot-amber" aria-hidden="true"></i>
+              <span class="datum-key" translate="no">models.py</span>
+              <strong id="metric-alg" class="num-meta">—</strong>
+            </span>
+            <span class="telemetry-datum">
+              <i class="dot dot-mineral" aria-hidden="true"></i>
+              <span class="datum-key" translate="no">OpenCV</span>
+              <strong id="metric-cv" class="num-meta">—</strong>
+            </span>
+            <span id="metric-extra-wrap" class="telemetry-datum">
+              <span class="datum-key" id="metric-extra-key">C++ factor</span>
+              <strong id="metric-extra" class="num-meta">—</strong>
+            </span>
+          </div>
+
+          <!-- View toggle for Spatial Filters -->
+          <div id="view-layout-controls" class="view-controls">
+            <div class="inline-switch compact" role="group" aria-label="Viewport layout">
+              <button type="button" class="switch-opt active" data-layout="grid" data-i18n="layout_triptych">Triptych</button>
+              <button type="button" class="switch-opt" data-layout="wipe" data-i18n="layout_curtain">Split curtain</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEWPORT 1A: Spatial Filters — Triptych Grid -->
+        <section id="view-filters-grid" class="viewport-grid cols-3 active" aria-label="Filter comparison panes">
+          <figure class="specimen-pane">
+            <figcaption>
+              <span data-i18n="pane_source">Source specimen</span>
+              <span id="input-dims" class="num-meta">—</span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-filter-input" alt="Source input specimen" width="400" height="406" />
+            </div>
+          </figure>
+
+          <figure class="specimen-pane" id="pane-filter-alg">
+            <figcaption>
+              <span class="pane-title"><i class="dot dot-amber" aria-hidden="true"></i><span data-i18n="pane_scratch">From-scratch Python</span> (<code translate="no">models.py</code>)</span>
+              <span class="pane-meta">
+                <span id="alg-dims" class="num-meta">—</span>
+                <a id="dl-alg" class="save-link" download="models_py_output.png" data-i18n="save_btn">Save</a>
+              </span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-filter-alg" alt="From-scratch Python output" width="400" height="406" />
+            </div>
+          </figure>
+
+          <figure class="specimen-pane" id="pane-filter-cv">
+            <figcaption>
+              <span class="pane-title"><i class="dot dot-mineral" aria-hidden="true"></i><span data-i18n="pane_opencv">OpenCV C++</span> (<code translate="no">cv2</code>)</span>
+              <span class="pane-meta">
+                <span id="cv-dims" class="num-meta">—</span>
+                <a id="dl-cv" class="save-link" download="opencv_output.png" data-i18n="save_btn">Save</a>
+              </span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-filter-cv" alt="OpenCV C++ output" width="400" height="406" />
+            </div>
+          </figure>
+        </section>
+
+        <!-- VIEWPORT 1B: Spatial Filters — Interactive Optical Split Curtain -->
+        <section id="view-filters-wipe" class="viewport-wipe" aria-label="Interactive split comparison">
+          <div class="wipe-toolbar">
+            <label for="wipe-pair-select" data-i18n="curtain_pair_label">Curtain comparison:</label>
+            <select id="wipe-pair-select" class="rail-select inline-select"></select>
+            <label for="wipe-slider" class="sr-only">Curtain split percentage</label>
+            <input type="range" id="wipe-slider" min="0" max="100" value="50" aria-label="Curtain split percentage" />
+            <span id="wipe-pct" class="num-meta">50%</span>
+          </div>
+
+          <div class="wipe-stage" id="wipe-stage">
+            <div class="wipe-container" id="wipe-container">
+              <img id="wipe-img-right" class="wipe-layer-base" alt="Right comparison specimen" width="400" height="406" />
+              <div id="wipe-clip" class="wipe-layer-clipped">
+                <img id="wipe-img-left" alt="Left comparison specimen" width="400" height="406" />
+              </div>
+              <div id="wipe-divider" class="wipe-divider" aria-hidden="true">
+                <span class="wipe-knob">⇔</span>
+              </div>
+              <span id="wipe-badge-left" class="wipe-tag left">Source</span>
+              <span id="wipe-badge-right" class="wipe-tag right">models.py</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEWPORT 2: Perspective Homography -->
+        <section id="view-perspective" class="viewport-grid cols-3" aria-label="Homography rectification panes">
+          <figure class="specimen-pane">
+            <figcaption>
+              <span data-i18n="pane_quad">Interactive source quadrilateral</span>
+              <span id="persp-dims" class="num-meta">800 × 600</span>
+            </figcaption>
+            <div class="frame-well">
+              <div class="svg-overlay-host" id="persp-overlay-host">
+                <img id="img-persp-source" alt="Perspective calibration image" width="800" height="600" draggable="false" />
+                <svg id="persp-svg" viewBox="0 0 800 600" preserveAspectRatio="none" aria-label="Draggable homography corners"></svg>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="specimen-pane">
+            <figcaption>
+              <span class="pane-title"><i class="dot dot-amber" aria-hidden="true"></i><span data-i18n="pane_forward">Forward mapping</span> (<code translate="no">models.py</code>)</span>
+              <span id="persp-alg-ms" class="num-meta">—</span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-persp-alg" alt="Forward pixel mapping result" width="800" height="600" />
+            </div>
+          </figure>
+
+          <figure class="specimen-pane">
+            <figcaption>
+              <span class="pane-title"><i class="dot dot-mineral" aria-hidden="true"></i><span data-i18n="pane_inverse">Inverse bilinear warp</span> (<code translate="no">cv2</code>)</span>
+              <span id="persp-cv-ms" class="num-meta">—</span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-persp-cv" alt="Inverse bilinear warp result" width="800" height="600" />
+            </div>
+          </figure>
+        </section>
+
+        <!-- VIEWPORT 3: Template Search -->
+        <section id="view-search" class="viewport-grid cols-2" aria-label="Template search panes">
+          <figure class="specimen-pane">
+            <figcaption>
+              <span class="pane-title"><i class="dot dot-mineral" aria-hidden="true"></i><span data-i18n="pane_ncc">Normalized cross-correlation detections</span> (<code translate="no">cv2.TM_CCOEFF_NORMED</code>)</span>
+              <span id="search-peak-label" class="num-meta">—</span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-search-cv" alt="Detected template bounding boxes" width="525" height="269" />
+            </div>
+          </figure>
+
+          <figure class="specimen-pane">
+            <figcaption>
+              <span class="pane-title"><i class="dot dot-amber" aria-hidden="true"></i><span data-i18n="pane_surface">Sliding-window correlation surface</span> (<code translate="no">models.py</code>)</span>
+              <span id="search-surface-label" class="num-meta" data-i18n="inferno_map">Inferno colormap</span>
+            </figcaption>
+            <div class="frame-well">
+              <img id="img-search-alg" alt="2D cross-correlation response heatmap" width="640" height="440" />
+            </div>
+          </figure>
+        </section>
+      </main>
+
+      <!-- ================= DOCKED LIVE SOURCE CODE INSPECTOR ================= -->
+      <section id="code-drawer" class="code-drawer" aria-label="Algorithm source code inspector">
+        <header class="code-bar">
+          <div class="code-tabs" id="code-file-tabs" role="tablist" aria-label="Implementation files"></div>
+
+          <div class="code-actions">
+            <span id="code-line-meta" class="num-meta code-loc" translate="no">src/algorithms/models.py:298–320</span>
+
+            <div class="inline-switch compact" id="code-scope-switch" role="group" aria-label="Code scope">
+              <button type="button" class="switch-opt active" data-scope="snippet" data-i18n="scope_fn">Function</button>
+              <button type="button" class="switch-opt" data-scope="full" data-i18n="scope_full">Full file</button>
+            </div>
+
+            <button type="button" id="expand-code-btn" class="tool-btn" data-i18n="expand_btn">Expand</button>
+            <button type="button" id="copy-code-btn" class="tool-btn" data-i18n="copy_btn">Copy code</button>
+          </div>
+        </header>
+
+        <div class="code-scroll" id="code-scroll-container">
+          <table class="code-table" aria-label="Syntax highlighted source code">
+            <tbody id="code-tbody" translate="no"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="status-indicator" class="status-indicator hidden" role="status" aria-live="polite">
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <span id="status-text">Computing…</span>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/matlab.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
